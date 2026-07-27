@@ -6,6 +6,7 @@
 import React, { useState, useCallback } from 'react';
 import useSimulationStore from '../../store/simulationStore';
 import useUIStore from '../../store/uiStore';
+import { BH_PRESETS, presetToParams } from '../../modules/astronomy/presets';
 
 // ── Inline Icons ─────────────────────────────────────────────────
 const IconBH     = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="13" height="13"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.6"/><path d="M3 12h2M19 12h2M12 3v2M12 19v2" strokeLinecap="round"/></svg>;
@@ -14,6 +15,84 @@ const IconCamera = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 const IconRender = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="13" height="13"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>;
 const IconAI     = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="13" height="13"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="13" r="2" fill="currentColor" opacity="0.5"/></svg>;
 const IconReset  = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="13" height="13"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>;
+const IconStar   = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="13" height="13"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
+
+// ── Real Observatory Preset Selector ─────────────────────────────
+const CATEGORY_COLORS = {
+  supermassive: 'rgba(180, 77, 255, 0.15)',
+  stellar:      'rgba(0, 180, 216, 0.10)',
+  intermediate: 'rgba(255, 150, 0, 0.10)',
+};
+const CATEGORY_BORDER = {
+  supermassive: 'rgba(180, 77, 255, 0.4)',
+  stellar:      'rgba(0, 180, 216, 0.35)',
+  intermediate: 'rgba(255, 150, 0, 0.35)',
+};
+
+function PresetSelector() {
+  const { loadPreset, params } = useSimulationStore();
+  const { notify } = useUIStore();
+  const [open, setOpen] = useState(false);
+
+  const handleLoad = useCallback((preset) => {
+    loadPreset(presetToParams(preset));
+    notify('success', `Loaded: ${preset.name} — ${(preset.massSolar).toExponential(2)} M☉`, 5000);
+    setOpen(false);
+  }, [loadPreset, notify]);
+
+  return (
+    <div style={{ marginTop: 'var(--space-3)' }}>
+      <button
+        id="btn-observatory-presets"
+        className="btn btn-ghost"
+        style={{ width: '100%', justifyContent: 'center', gap: 6, fontSize: 'var(--text-xs)' }}
+        onClick={() => setOpen(v => !v)}
+      >
+        <IconStar />
+        {open ? 'Hide Observatory' : '🔭 Real Observatory'}
+      </button>
+      {open && (
+        <div style={{
+          marginTop: 'var(--space-2)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 'var(--space-1)',
+          maxHeight: 220,
+          overflowY: 'auto',
+        }}>
+          {BH_PRESETS.map(preset => (
+            <button
+              key={preset.id}
+              id={`preset-${preset.id}`}
+              onClick={() => handleLoad(preset)}
+              style={{
+                background: params._presetId === preset.id ? CATEGORY_COLORS[preset.category] : 'transparent',
+                border: `1px solid ${params._presetId === preset.id ? CATEGORY_BORDER[preset.category] : 'var(--glass-border)'}`,
+                borderRadius: 'var(--radius-sm)',
+                padding: 'var(--space-2) var(--space-3)',
+                textAlign: 'left',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: 'var(--text-xs)', fontFamily: 'var(--font-display)', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '0.08em' }}>
+                  {preset.shortName}
+                </span>
+                <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+                  {preset.massSolar >= 1e9 ? `${(preset.massSolar / 1e9).toFixed(1)}B` : preset.massSolar >= 1e6 ? `${(preset.massSolar / 1e6).toFixed(1)}M` : `${preset.massSolar.toFixed(1)}`} M☉
+                </span>
+              </div>
+              <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {preset.constellation}
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 // ── Sidebar Sections ──────────────────────────────────────────────
 const SECTIONS = [
@@ -155,6 +234,7 @@ function SectionTabs({ active, onChange }) {
 // ── Black Hole Section ────────────────────────────────────────────
 function BlackHoleSection() {
   const { params, setParam } = useSimulationStore();
+  const { togglePanel, features } = useUIStore();
 
   return (
     <div className="control-group">
@@ -175,6 +255,15 @@ function BlackHoleSection() {
           </button>
         ))}
       </div>
+
+      <div style={{ height: 8 }} />
+
+      <ToggleControl
+        id="toggle-hawking"
+        label="Hawking Radiation"
+        checked={features?.hawking || false}
+        onChange={() => useUIStore.setState(state => ({ features: { ...state.features, hawking: !state.features.hawking } }))}
+      />
 
       <div style={{ height: 8 }} />
 
@@ -240,6 +329,28 @@ function BlackHoleSection() {
         onChange={(v) => setParam('fieldOfView', v)}
         tooltip="Camera field of view"
       />
+      <button
+        id="btn-reverse-physics"
+        className="btn btn-outline"
+        style={{ width: '100%', justifyContent: 'center', marginTop: 'var(--space-2)', fontSize: 'var(--text-xs)' }}
+        onClick={() => togglePanel('reversePhysics')}
+      >
+        ⚙ Reverse Physics Engine
+      </button>
+
+      <button
+        id="btn-binary-mode"
+        className="btn btn-outline"
+        style={{ width: '100%', justifyContent: 'center', marginTop: 'var(--space-2)', fontSize: 'var(--text-xs)', borderColor: 'rgba(180,77,255,0.4)', color: '#b44dff' }}
+        onClick={() => {
+          useUIStore.setState(s => ({ features: { ...s.features, binary: !s.features.binary } }));
+          if (!features.binary) togglePanel('binary');
+        }}
+      >
+        ⚛ Binary Black Hole Mode
+      </button>
+
+      <PresetSelector />
     </div>
   );
 }
@@ -420,9 +531,24 @@ function RenderingSection() {
         displayFn={(v) => `${v.toFixed(2)}×`}
         onChange={(v) => setParam('lensingStrength', v)}
       />
+      <div className="section-label" style={{ marginTop: 'var(--space-4)' }}>Background Environment</div>
+      <div className="quality-selector">
+        {QUALITY_OPTIONS.map((q) => (
+          <button
+            key={`bg-${q}`}
+            id={`bg-quality-${q}`}
+            className={`quality-btn ${params.backgroundQuality === q ? 'active' : ''}`}
+            onClick={() => setParam('backgroundQuality', q)}
+          >
+            {q[0].toUpperCase() + q.slice(1)}
+          </button>
+        ))}
+      </div>
+      <div style={{ height: 4 }} />
+
       <SliderControl
         id="slider-star-density"
-        label="Star Density"
+        label="Star Density Multiplier"
         value={params.starDensity}
         min={0}
         max={1}

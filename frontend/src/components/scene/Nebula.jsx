@@ -56,12 +56,12 @@ const NEBULA_FRAG = /* glsl */`
 
 // ── Nebula cloud regions ──────────────────────────────────────────
 const CLOUDS = [
-  { center: [-400, 100, -700],  color: [0.18, 0.05, 0.45], size: 300, count: 800 },
-  { center: [500, -100, -800],  color: [0.05, 0.20, 0.50], size: 340, count: 900 },
-  { center: [-350, -200, -900], color: [0.40, 0.08, 0.18], size: 280, count: 700 },
-  { center: [200, 280, -750],   color: [0.08, 0.30, 0.35], size: 260, count: 750 },
-  { center: [-650, 60, -600],   color: [0.25, 0.10, 0.30], size: 220, count: 600 },
-  { center: [350, -280, -650],  color: [0.10, 0.15, 0.40], size: 240, count: 650 },
+  { center: [-400, 100, -700],  color: [0.18, 0.05, 0.45], size: 150, count: 500 },
+  { center: [500, -100, -800],  color: [0.05, 0.20, 0.50], size: 170, count: 600 },
+  { center: [-350, -200, -900], color: [0.40, 0.08, 0.18], size: 140, count: 400 },
+  { center: [200, 300, -600],   color: [0.10, 0.30, 0.30], size: 100, count: 300 },
+  { center: [100, -400, -1000], color: [0.25, 0.10, 0.35], size: 160, count: 500 },
+  { center: [350, -280, -650],  color: [0.10, 0.15, 0.40], size: 120, count: 400 },
 ];
 
 const TOTAL = CLOUDS.reduce((s, c) => s + c.count, 0);
@@ -69,7 +69,7 @@ const TOTAL = CLOUDS.reduce((s, c) => s + c.count, 0);
 // ── Component ─────────────────────────────────────────────────────
 export default function Nebula() {
   const matRef = useRef(null);
-  const { params } = useSimulationStore();
+  const nebulaEnabled = useSimulationStore(state => state.params.nebulaEnabled);
 
   const geometry = useMemo(() => {
     const positions = new Float32Array(TOTAL * 3);
@@ -86,7 +86,7 @@ export default function Nebula() {
         positions[i * 3 + 1] = center[1] + (Math.random() - 0.5) * spread;
         positions[i * 3 + 2] = center[2] + (Math.random() - 0.5) * spread * 1.5;
 
-        sizes[i] = 40 + Math.random() * 120;
+        sizes[i] = 20 + Math.random() * 60;
 
         colors[i * 3]     = color[0] + (Math.random() - 0.5) * 0.06;
         colors[i * 3 + 1] = color[1] + (Math.random() - 0.5) * 0.06;
@@ -115,7 +115,7 @@ export default function Nebula() {
     }
   });
 
-  if (!params.nebulaEnabled) return null;
+  if (!nebulaEnabled) return null;
 
   return (
     <points geometry={geometry} frustumCulled={false}>

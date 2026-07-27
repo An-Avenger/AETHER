@@ -58,7 +58,8 @@ const DEFAULT_PARAMS = {
   chromaticAberration: true,
   lensingStrength: 1.0,
 
-  // Starfield
+  // Starfield & Environment
+  backgroundQuality: 'medium',      // 'low' | 'medium' | 'high' | 'ultra'
   starDensity: 0.8,                 // 0-1
   starFieldEnabled: true,
   nebulaEnabled: true,
@@ -269,6 +270,18 @@ const useSimulationStore = create(
         runtime: { ...get().runtime, simulationTime: 0 },
       });
     },
+
+    /**
+     * Load a real astronomical preset (partial param overwrite)
+     * @param {object} paramsPatch - from presetToParams()
+     */
+    loadPreset: (paramsPatch) => {
+      set((state) => {
+        const newParams = { ...state.params, ...paramsPatch };
+        return { params: newParams, physics: derivePhysics(newParams) };
+      });
+    },
+
 
     /**
      * Mark initialization complete

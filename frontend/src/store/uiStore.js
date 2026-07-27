@@ -13,6 +13,23 @@ const useUIStore = create((set, get) => ({
     ai: false,
     research: false,
     help: false,
+    reversePhysics: false,
+    timeline: false,
+    gravWaves: false,
+    performance: false,
+    report: false,
+    experiments: false,
+    binary: false,
+  },
+
+  // Feature flags — when false, module returns null, zero cost
+  features: {
+    eventDetector: true,
+    explainer: true,
+    hawking: false,
+    performanceMonitor: false,
+    binary: false,
+    voice: true,
   },
 
   // Active navigation tab

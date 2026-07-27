@@ -80,12 +80,14 @@ function starColor() {
 // ── Component ─────────────────────────────────────────────────────
 export default function StarField() {
   const matRef = useRef(null);
-  const { params } = useSimulationStore();
+  const starDensity = useSimulationStore(state => state.params.starDensity);
+  const starFieldEnabled = useSimulationStore(state => state.params.starFieldEnabled);
+  const lensingStrength = useSimulationStore(state => state.params.lensingStrength ?? 1.0);
 
   // Hard cap at 30k for integrated GPU performance
   const STAR_COUNT = useMemo(
-    () => Math.floor(30_000 * Math.max(0.1, params.starDensity)),
-    [params.starDensity]
+    () => Math.floor(30_000 * Math.max(0.1, starDensity)),
+    [starDensity]
   );
 
   const geometry = useMemo(() => {
@@ -128,7 +130,7 @@ export default function StarField() {
 
   const uniforms = useMemo(() => ({
     uTime:            { value: 0 },
-    uLensingStrength: { value: params.lensingStrength ?? 1.0 },
+    uLensingStrength: { value: lensingStrength },
     uBHRadius:        { value: 14 },
     uBHPosition:      { value: new THREE.Vector3(0, 0, 0) },
   }), []);
@@ -136,10 +138,10 @@ export default function StarField() {
   useFrame(({ clock }) => {
     if (!matRef.current) return;
     matRef.current.uniforms.uTime.value            = clock.getElapsedTime();
-    matRef.current.uniforms.uLensingStrength.value = params.lensingStrength ?? 1.0;
+    matRef.current.uniforms.uLensingStrength.value = lensingStrength;
   });
 
-  if (!params.starFieldEnabled) return null;
+  if (!starFieldEnabled) return null;
 
   return (
     <points geometry={geometry} frustumCulled={false}>

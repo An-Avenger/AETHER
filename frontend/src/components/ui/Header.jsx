@@ -7,6 +7,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import useUIStore from '../../store/uiStore';
 import useSimulationStore from '../../store/simulationStore';
 import AIChat from '../ai/AIChat';
+import VoiceIndicator from '../../modules/voice/VoiceIndicator';
 
 // ── Icon Components (SVG inline — no extra deps) ─────────────────
 const IconAtom      = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="15" height="15"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(0 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>;
@@ -51,7 +52,7 @@ function LiveClock() {
 
 // ── Main Header Component ─────────────────────────────────────────
 export default function Header() {
-  const { activeTab, setActiveTab, notify } = useUIStore();
+  const { activeTab, setActiveTab, notify, togglePanel } = useUIStore();
   const { params, performance, togglePause } = useSimulationStore();
   const [showAI, setShowAI] = useState(false);
 
@@ -147,6 +148,64 @@ export default function Header() {
         >
           <IconCamera />
         </button>
+
+        <div className="divider" style={{ width: 1, height: 28, margin: '0 var(--space-2)' }} />
+
+        {/* Timeline */}
+        <button
+          className="btn btn-ghost btn-icon"
+          onClick={() => togglePanel('timeline')}
+          data-tooltip="Scientific Timeline"
+          aria-label="Timeline"
+        >
+          ⏱
+        </button>
+
+        {/* GravWaves */}
+        <button
+          className="btn btn-ghost btn-icon"
+          onClick={() => togglePanel('gravWaves')}
+          data-tooltip="Gravitational Wave Visualizer"
+          aria-label="GravWaves"
+          style={{ color: '#b44dff' }}
+        >
+          ∿
+        </button>
+
+        <button
+          className="btn btn-ghost btn-icon"
+          onClick={() => togglePanel('performance')}
+          data-tooltip="Performance Monitor"
+          aria-label="Performance"
+        >
+          ▣
+        </button>
+
+        {/* Experiments */}
+        <button
+          className="btn btn-ghost btn-icon"
+          onClick={() => togglePanel('experiments')}
+          data-tooltip="Experiment Lab"
+          aria-label="Experiments"
+          style={{ color: 'var(--color-gold-300)' }}
+        >
+          🧪
+        </button>
+
+        {/* Report Generator */}
+        <button
+          className="btn btn-ghost btn-icon"
+          onClick={() => togglePanel('report')}
+          data-tooltip="Generate Scientific Report"
+          aria-label="Report"
+        >
+          📄
+        </button>
+
+        <div className="divider" style={{ width: 1, height: 28, margin: '0 var(--space-2)' }} />
+
+        {/* Voice Command */}
+        <VoiceIndicator />
 
         <div className="divider" style={{ width: 1, height: 28, margin: '0 var(--space-2)' }} />
 

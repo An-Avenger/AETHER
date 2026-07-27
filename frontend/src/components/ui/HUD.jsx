@@ -6,6 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import useSimulationStore from '../../store/simulationStore';
 import useUIStore from '../../store/uiStore';
+import ExplainableValue from '../../modules/explainer/EquationTooltip';
 
 // ── Corner decoration ─────────────────────────────────────────────
 function CornerFrame() {
@@ -100,14 +101,14 @@ function Crosshair() {
 // ── Status Ribbon ─────────────────────────────────────────────────
 function StatusRibbon({ physics, params, runtime }) {
   const items = [
-    { label: 'rₛ', value: `${(physics.schwarzschildRadiusKm || 0).toFixed(2)} km` },
-    { label: 'r_ph', value: `${((physics.photonSphereRadius || 0) / 1000).toFixed(2)} km` },
-    { label: 'Δt/Δt₀', value: (physics.timeDilationFactor || 0).toFixed(6) },
-    { label: 'z', value: isFinite(physics.redshift) ? (physics.redshift || 0).toFixed(5) : '∞' },
-    { label: 'vₑₛc', value: `${((physics.escapeVelocityFractionC || 0) * 100).toFixed(2)}% c` },
-    { label: 'M', value: `${params.mass} M☉` },
-    { label: 'Type', value: params.blackHoleType === 'kerr' ? `KERR (a=${params.spin.toFixed(3)})` : 'SCHWARZSCHILD' },
-    { label: 'Quality', value: params.renderQuality.toUpperCase() },
+    { label: 'rₛ', value: `${(physics.schwarzschildRadiusKm || 0).toFixed(2)} km`, concept: 'schwarzschildRadius' },
+    { label: 'r_ph', value: `${((physics.photonSphereRadius || 0) / 1000).toFixed(2)} km`, concept: 'photonSphere' },
+    { label: 'Δt/Δt₀', value: (physics.timeDilationFactor || 0).toFixed(6), concept: 'timeDilation' },
+    { label: 'z', value: isFinite(physics.redshift) ? (physics.redshift || 0).toFixed(5) : '∞', concept: 'redshift' },
+    { label: 'vₑₛc', value: `${((physics.escapeVelocityFractionC || 0) * 100).toFixed(2)}% c`, concept: 'escapeVelocity' },
+    { label: 'M', value: `${params.mass} M☉`, concept: null },
+    { label: 'Type', value: params.blackHoleType === 'kerr' ? `KERR (a=${params.spin.toFixed(3)})` : 'SCHWARZSCHILD', concept: null },
+    { label: 'Quality', value: params.renderQuality.toUpperCase(), concept: null },
   ];
 
   return (
@@ -145,7 +146,11 @@ function StatusRibbon({ physics, params, runtime }) {
             fontWeight: 600,
             color: 'var(--text-data)',
           }}>
-            {item.value}
+            {item.concept ? (
+              <ExplainableValue conceptId={item.concept}>{item.value}</ExplainableValue>
+            ) : (
+              item.value
+            )}
           </span>
         </div>
       ))}
@@ -156,7 +161,7 @@ function StatusRibbon({ physics, params, runtime }) {
 // ── Main HUD ─────────────────────────────────────────────────────
 export default function HUD() {
   const { physics, performance, runtime, params } = useSimulationStore();
-  const { hud } = useUIStore();
+  const { hud, togglePanel } = useUIStore();
 
   return (
     <div
@@ -173,10 +178,15 @@ export default function HUD() {
 
       {/* Top-left: FPS */}
       {hud.fps && (
-        <div style={{ position: 'absolute', top: 16, left: 16 }}>
-          <div className="hud-chip" style={{ padding: '10px 12px', minWidth: 96 }}>
+        <div style={{ position: 'absolute', top: 16, left: 16, pointerEvents: 'auto' }}>
+          <button 
+            className="hud-chip" 
+            style={{ padding: '10px 12px', minWidth: 96, cursor: 'pointer', background: 'rgba(3, 3, 14, 0.4)', border: '1px solid rgba(0, 180, 216, 0.2)' }}
+            onClick={() => togglePanel('performance')}
+            title="Open Performance Monitor"
+          >
             <FPSDisplay fps={performance.fps} />
-          </div>
+          </button>
         </div>
       )}
 

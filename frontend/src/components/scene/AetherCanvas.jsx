@@ -20,9 +20,10 @@ import * as THREE from 'three';
 
 import BlackHoleModel from './BlackHoleModel';
 import AccretionDisk  from './AccretionDisk';
-import StarField      from './StarField';
-import Nebula         from './Nebula';
+import DeepSpaceEnvironment from './environment/DeepSpaceEnvironment';
 import CameraRig      from './CameraRig';
+import HawkingOverlay from '../../modules/hawking/HawkingOverlay';
+import BinaryBlackHole from '../../modules/binary/BinaryBlackHole';
 import useSimulationStore from '../../store/simulationStore';
 
 // ── Ambient scene lights ──────────────────────────────────────────
@@ -141,10 +142,10 @@ function Scene() {
       <AdaptiveDpr pixelated />
       <CameraRig />
       <SceneLights />
-      <CosmicBackdrop />
-      <StarField />
-      <Nebula />
+      <DeepSpaceEnvironment />
       <AccretionDisk />
+      <HawkingOverlay />
+      <BinaryBlackHole />
       <Suspense fallback={null}>
         <BlackHoleModel />
       </Suspense>

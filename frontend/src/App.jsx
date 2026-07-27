@@ -10,16 +10,25 @@ import Sidebar        from './components/ui/Sidebar';
 import Dashboard      from './components/dashboard/Dashboard';
 import Viewport       from './components/scene/Viewport';
 import NotificationStack from './components/ui/NotificationStack';
-import SplashScreen   from './components/ui/SplashScreen';
+import BootScreen     from './components/ui/BootScreen';
 import AIPanel        from './components/ui/AIPanel';
 import useUIStore     from './store/uiStore';
+// ── Extension Modules (lazy, guarded by feature flags) ───────────────
+import ReversePhysicsPanel from './modules/physics/ReversePhysicsPanel';
+import TimelinePanel       from './modules/timeline/TimelinePanel';
+import GravWavePanel       from './modules/gravwaves/GravWavePanel';
+import PerformanceMonitor  from './modules/performance/PerformanceMonitor';
+import EventDetectorMount  from './modules/events/EventDetectorMount';
+import ReportPanel         from './modules/report/ReportPanel';
+import BinaryControlPanel  from './modules/binary/BinaryControlPanel';
+import ExperimentPanel     from './modules/experiments/ExperimentPanel';
 
 import './styles/design-system.css';
 import './styles/layout.css';
 
 // ── 3-panel shell ─────────────────────────────────────────────────
 function AppShell() {
-  const { panels } = useUIStore();
+  const { panels, togglePanel } = useUIStore();
 
   return (
     <div
@@ -28,6 +37,7 @@ function AppShell() {
         gridTemplateColumns: [
           panels.sidebar   ? 'var(--sidebar-width)'    : '0px',
           '1fr',
+          panels.ai        ? '340px'                   : '0px',
           panels.dashboard ? 'var(--dashboard-width)'  : '0px',
         ].join(' '),
         transition: 'grid-template-columns 0.3s ease',
@@ -42,15 +52,43 @@ function AppShell() {
       </div>
 
       {/* Centre Viewport — ALWAYS mounted so WebGL context is never destroyed */}
-      <div className="app-viewport"><Viewport /></div>
+      <div className="app-viewport">
+        <Viewport />
+        <button 
+          className="panel-toggle-btn left" 
+          onClick={() => togglePanel('sidebar')}
+          title="Toggle Controls"
+        >
+          {panels.sidebar ? '⟨' : '⟩'}
+        </button>
+        <button 
+          className="panel-toggle-btn right" 
+          onClick={() => togglePanel('dashboard')}
+          title="Toggle Dashboard"
+        >
+          {panels.dashboard ? '⟩' : '⟨'}
+        </button>
+      </div>
+
+      {/* Independent AI Panel */}
+      <div style={{ display: panels.ai ? '' : 'none', overflow: 'hidden' }}>
+        <AIPanel />
+      </div>
 
       {/* Right Dashboard */}
       <div className="app-dashboard" style={{ display: panels.dashboard ? '' : 'none' }}>
         <Dashboard />
       </div>
 
-      {/* Independent AI Panel */}
-      <AIPanel />
+      {/* ── Extension Module Panels (feature-flagged, zero cost when off) ── */}
+      <ReversePhysicsPanel />
+      <TimelinePanel />
+      <GravWavePanel />
+      <PerformanceMonitor />
+      <EventDetectorMount />
+      <ReportPanel />
+      <BinaryControlPanel />
+      <ExperimentPanel />
     </div>
   );
 }
@@ -66,8 +104,11 @@ export default function App() {
       <div className="crt-overlay"       aria-hidden="true" />
       <div className="cosmic-sheen" aria-hidden="true" />
 
-      {/* Splash always unmounts cleanly — no concurrent R3F canvas */}
-      {showSplash ? <SplashScreen /> : <AppShell />}
+      {/* Always render AppShell so WebGL canvas initializes & preloads in background */}
+      <AppShell />
+
+      {/* Cinematic Boot Screen Overlay */}
+      {showSplash && <BootScreen />}
 
       {/* Notifications rendered outside so they survive the swap */}
       <NotificationStack />

@@ -459,6 +459,45 @@
   position: relative;
 }
 
+/* ─── Panel Toggle Buttons ────────────────────────────────────────── */
+.panel-toggle-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 48px;
+  background: rgba(3, 3, 14, 0.6);
+  border: 1px solid var(--glass-border);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: var(--z-hud);
+  backdrop-filter: blur(4px);
+  transition: all 0.2s ease;
+  font-family: monospace;
+  font-size: 16px;
+}
+
+.panel-toggle-btn:hover {
+  background: rgba(0, 180, 216, 0.2);
+  color: var(--text-primary);
+  border-color: var(--color-primary-400);
+}
+
+.panel-toggle-btn.left {
+  left: 0;
+  border-left: none;
+  border-radius: 0 4px 4px 0;
+}
+
+.panel-toggle-btn.right {
+  right: 0;
+  border-right: none;
+  border-radius: 4px 0 0 4px;
+}
+
 /* ─── HUD Overlay ─────────────────────────────────────────────────── */
 .hud-overlay {
   position: absolute;

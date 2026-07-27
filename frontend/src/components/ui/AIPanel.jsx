@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import useUIStore from '../../store/uiStore';
 import useSimulationStore from '../../store/simulationStore';
 import { apiFetch } from '../../services/apiClient';
+import { fetchAIScientistRecommendation } from '../../services/aiScientistAPI';
 
 export default function AIPanel() {
   const { panels, closePanel } = useUIStore();
@@ -56,21 +57,43 @@ export default function AIPanel() {
     }
   };
 
+  const handleGenerateExperiment = async () => {
+    if (loading) return;
+    setLoading(true);
+
+    const context = {
+      mass_solar: params.mass,
+      spin: params.spin || 0,
+      bh_type: params.blackHoleType,
+      observer_rs: params.observerDistance || 50,
+      rs_km: physics.schwarzschildRadiusKm,
+      time_dilation: physics.timeDilationFactor,
+      redshift_z: physics.redshift,
+    };
+
+    try {
+      setMessages(prev => [...prev, { role: 'user', content: 'Generate an experiment idea for this configuration.' }]);
+      const data = await fetchAIScientistRecommendation(context);
+      setMessages(prev => [...prev, { role: 'model', content: data.recommendation || 'No experiment generated.' }]);
+    } catch (err) {
+      setMessages(prev => [...prev, { role: 'model', content: 'Failed to generate experiment.' }]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <aside 
       className="panel animate-slide-in-right"
       style={{
-        position: 'absolute',
-        top: 'var(--space-4)',
-        right: panels.dashboard ? 'calc(var(--dashboard-width) + var(--space-4))' : 'var(--space-4)',
-        width: '340px',
-        height: 'calc(100vh - var(--header-height) - var(--space-4) * 2)',
-        maxHeight: '600px',
-        zIndex: 100,
+        width: '100%',
+        height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
-        border: '1px solid var(--glass-border)'
+        borderLeft: '1px solid var(--glass-border)',
+        borderRight: '1px solid var(--glass-border)',
+        background: 'rgba(3, 3, 14, 0.88)',
+        zIndex: 10
       }}
       aria-label="AI Scientist Panel"
     >
@@ -86,6 +109,18 @@ export default function AIPanel() {
           aria-label="Close AI Panel"
         >
           ✕
+        </button>
+      </div>
+
+      {/* Toolbar */}
+      <div style={{ padding: 'var(--space-2) var(--space-3)', borderBottom: '1px solid var(--glass-border)', background: 'rgba(0, 180, 216, 0.05)' }}>
+        <button 
+          className="btn btn-ghost" 
+          style={{ width: '100%', justifyContent: 'center', fontSize: 'var(--text-xs)' }}
+          onClick={handleGenerateExperiment}
+          disabled={loading}
+        >
+          🧪 Generate Experiment
         </button>
       </div>
 
