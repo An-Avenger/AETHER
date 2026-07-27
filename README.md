@@ -22,6 +22,10 @@
 [API Reference](#-api-reference) •
 [Research Paper](#-research-paper)
 
+<br/>
+
+<img src="docs/screenshots/preview.png" alt="AETHER Main Simulation Viewport & AI Assistant" width="100%" style="border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);" />
+
 </div>
 
 ---
@@ -52,6 +56,15 @@ The core scientific innovation is a **Physics-Informed Neural Network (PINN)** s
 - **📊 Interactive Real-Time Dashboard**:
   - Live metric visualization, Hawking radiation thermodynamics, Penrose process energy extraction efficiency, and frame dragging ($\Omega_{\text{LT}}$).
   - Dual WebSocket & REST API data streaming at 10 Hz.
+
+---
+
+## 📸 Interface & Physics Dashboard
+
+<div align="center">
+  <img src="docs/screenshots/dashboard.png" alt="AETHER Physics Telemetry & PINN Neural Analytics Dashboard" width="100%" style="border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);" />
+  <p><i>AETHER Real-Time Telemetry Dashboard — Comparing Numerical RK4 vs. Physics-Informed Neural Network (PINN) Trajectory Inference</i></p>
+</div>
 
 ---
 
@@ -130,7 +143,7 @@ $$\mathcal{L}_{\text{phys}} = \frac{1}{N_c} \sum_{i=1}^{N_c} \left\| \frac{\part
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/YOUR_USERNAME/AETHER.git
+git clone https://github.com/An-Avenger/AETHER.git
 cd AETHER
 ```
 
@@ -226,6 +239,7 @@ AETHER/
 │   ├── aether_paper.md         # Full manuscript (Markdown)
 │   ├── aether_paper.tex        # IEEE LaTeX manuscript
 │   └── benchmarks/             # Benchmark scripts & output data
+├── docs/screenshots/           # UI & Physics Dashboard visual showcases
 ├── models/                     # Saved PINN PyTorch model weights
 ├── docker-compose.yml          # Container configuration
 └── README.md                   # Repository documentation
@@ -240,10 +254,10 @@ If you use **AETHER** or the **Neural PINN surrogate model** in your academic wo
 ```bibtex
 @article{aether2026,
   title={AETHER: AI-Enhanced Event Horizon Exploration and Relativistic Simulation Platform},
-  author={AETHER Research Team},
+  author={An-Avenger},
   journal={M.Tech Major Project Report & IEEE TVCG Submission},
   year={2026},
-  url={https://github.com/YOUR_USERNAME/AETHER}
+  url={https://github.com/An-Avenger/AETHER}
 }
 ```
 
